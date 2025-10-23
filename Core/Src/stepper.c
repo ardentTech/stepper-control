@@ -43,30 +43,6 @@ static const uint8_t WAVE_DRIVE_PATTERN[WAVE_DRIVE_STEPS][PHASES] = {
 		{0, 0, 0, 1},
 };
 
-// TODO pass in phases to configure GPIOs
-void stepper_init(void) {
-	// enable clock access to GPIOA
-	RCC->IOPENR |= GPIOAEN;
-
-	// PA0
-	GPIOA->MODER |= (1U<<0);
-	GPIOA->MODER &= ~(1U<<1);
-
-	// PA1
-	GPIOA->MODER |= (1U<<2);
-	GPIOA->MODER &= ~(1U<<3);
-
-	// PA4
-	GPIOA->MODER |= (1U<<8);
-	GPIOA->MODER &= ~(1U<<9);
-
-	// enable clock access to GPIOB
-	RCC->IOPENR |= GPIOBEN;
-	// PB1
-	GPIOB->MODER |= (1U<<2);
-	GPIOB->MODER &= ~(1U<<3);
-}
-
 static void step_full_drive(Stepper_t *stepper) {
 	step_with_state(stepper, FULL_DRIVE_PATTERN[stepper->next_step]);
 	set_next_step(stepper, FULL_DRIVE_STEPS);
@@ -114,7 +90,7 @@ void stepper_step(Stepper_t *stepper) {
 	}
 }
 
-void stepper_toggle_direction(Stepper_t *stepper) {
+void stepper_reverse(Stepper_t *stepper) {
 	if (stepper->direction == CW) {
 		stepper->direction = CCW;
 	} else {

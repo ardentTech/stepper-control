@@ -36,7 +36,6 @@ typedef struct Stepper_t {
 } Stepper_t;
 
 void stepper_step(Stepper_t *stepper);
-void stepper_init(void);
-void stepper_toggle_direction(Stepper_t * stepper);
+void stepper_reverse(Stepper_t * stepper);
 
 #endif /* STEPPER_H_ */
