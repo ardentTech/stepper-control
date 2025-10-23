@@ -41,10 +41,8 @@
 
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN PV */
-extern int16_t position;
-int16_t oldpos = 0;
-extern int speed;
-int indx = 0; // track ms
+extern Stepper_t stepper;
+int systick_ms = 0;
 extern bool tim14_ticked;
 /* USER CODE END PV */
 
@@ -130,11 +128,11 @@ void PendSV_Handler(void)
 void SysTick_Handler(void)
 {
 	/* USER CODE BEGIN SysTick_IRQn 0 */
-	indx++;
-	if (indx == 500) { // 500ms, so * 2 for Hz
-		speed = ((position - oldpos) * 2); // speed in clicks/sec (divide by 24 (pulses) for encoder RPM)
-		oldpos = position;
-		indx = 0;
+	systick_ms++;
+	if (systick_ms == 500) { // 500ms, so * 2 for Hz
+		stepper.speed = ((stepper.position - stepper.previous_position) * 2); // speed in clicks/sec (divide by 24 (pulses) for encoder RPM)
+		stepper.previous_position = stepper.position;
+		systick_ms = 0;
 	}
 	/* USER CODE END SysTick_IRQn 0 */
 	HAL_IncTick();

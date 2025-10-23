@@ -33,6 +33,9 @@ typedef struct Stepper_t {
 	DriveMode_t drive_mode;
 	uint8_t next_step;
 	Phase_t phases[PHASES];
+	int16_t position;
+	int16_t previous_position;
+	int16_t speed;
 } Stepper_t;
 
 void stepper_step(Stepper_t *stepper);
