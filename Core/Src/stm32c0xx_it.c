@@ -41,6 +41,7 @@
 
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN PV */
+extern Encoder_t encoder;
 extern Stepper_t stepper;
 int systick_ms = 0;
 extern bool tim14_ticked;
@@ -129,9 +130,9 @@ void SysTick_Handler(void)
 {
 	/* USER CODE BEGIN SysTick_IRQn 0 */
 	systick_ms++;
-	if (systick_ms == 500) { // 500ms, so * 2 for Hz
-		stepper.speed = ((stepper.position - stepper.previous_position) * 2); // speed in clicks/sec (divide by 24 (pulses) for encoder RPM)
-		stepper.previous_position = stepper.position;
+	if (systick_ms == 500) { // 500ms, so * 2 for 1Hz
+		encoder.speed = ((encoder.position - encoder.previous_position) * 2); // speed in clicks/sec (divide by 24 (pulses) for encoder RPM)
+		encoder.previous_position = encoder.position;
 		systick_ms = 0;
 	}
 	/* USER CODE END SysTick_IRQn 0 */

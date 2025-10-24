@@ -35,6 +35,7 @@ extern "C" {
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include <stdbool.h>
+#include "encoder.h"
 #include "stepper.h"
 /* USER CODE END Includes */
 

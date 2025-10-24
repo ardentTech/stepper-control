@@ -52,6 +52,7 @@ int16_t count = 0; // handle under/overflows
 volatile bool encoder_button_pressed = false;
 volatile bool board_button_pressed = false;
 volatile bool tim14_ticked = false;
+Encoder_t encoder;
 Stepper_t stepper;
 /* USER CODE END PV */
 
@@ -101,6 +102,11 @@ int main(void)
 	MX_TIM3_Init();
 	MX_TIM14_Init();
 	/* USER CODE BEGIN 2 */
+	encoder = (Encoder_t) {
+		.position = 0,
+		.previous_position = 0,
+		.speed = 0
+	};
 	// TODO move this to init?
 	Phase_t phase1 = { GPIOA, 0 };
 	Phase_t phase2 = { GPIOA, 4 };
@@ -111,10 +117,9 @@ int main(void)
 		.drive_mode = WAVE_DRIVE,
 		.next_step = 0,
 		.phases = { phase1, phase2, phase3, phase4 },
-		.position = 0,
-		.previous_position = 0,
-		.speed = 0
 	};
+
+
 	/* USER CODE END 2 */
 
 	/* Initialize leds */
@@ -341,7 +346,7 @@ void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim) {
 		// TODO use bool flag?
 		counter = __HAL_TIM_GET_COUNTER(htim);
 		count = (int16_t) counter;
-		stepper.position = count / 4;
+		encoder.position = count / 4;
 	}
 }
 

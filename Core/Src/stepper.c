@@ -15,7 +15,7 @@
 #define HALF_DRIVE_STEPS 8
 
 static void set_next_step(Stepper_t *stepper, uint8_t max_steps);
-static void step_with_state(Stepper_t *stepper, uint8_t step[4]);
+static void step_with_state(Stepper_t *stepper, const uint8_t step[4]);
 static void step_full_drive(Stepper_t *stepper);
 static void step_half_drive(Stepper_t *stepper);
 static void step_wave_drive(Stepper_t *stepper);
@@ -66,7 +66,7 @@ static void set_next_step(Stepper_t *stepper, uint8_t max_steps) {
 	}
 }
 
-static void step_with_state(Stepper_t *stepper, uint8_t step[4]) {
+static void step_with_state(Stepper_t *stepper, const uint8_t step[4]) {
 	for (uint8_t i = 0; i < PHASES; i++) {
 		if (step[i] == 1) {
 			stepper->phases[i].port->BSRR |= (1U << stepper->phases[i].pin);
