@@ -16,4 +16,6 @@ typedef struct {
 	int16_t speed;
 } Encoder_t;
 
+void encoder_update_position(Encoder_t *encoder, uint32_t count);
+
 #endif /* INC_ENCODER_H_ */

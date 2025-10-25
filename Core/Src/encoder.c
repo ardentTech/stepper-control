@@ -6,3 +6,7 @@
  */
 
 #include "encoder.h"
+
+void encoder_update_position(Encoder_t *encoder, uint32_t count) {
+	encoder->position = ((int16_t) count) / 4;
+}

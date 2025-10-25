@@ -47,8 +47,8 @@ TIM_HandleTypeDef htim3;
 TIM_HandleTypeDef htim14;
 
 /* USER CODE BEGIN PV */
-uint32_t counter = 0;
-int16_t count = 0; // handle under/overflows
+//uint32_t counter = 0;
+//int16_t count = 0; // handle under/overflows
 volatile bool encoder_button_pressed = false;
 volatile bool encoder_rotated = false;
 volatile bool board_button_pressed = false;
@@ -155,9 +155,8 @@ int main(void)
 		}
 
 		if (encoder_rotated) {
-			counter = __HAL_TIM_GET_COUNTER(&htim3);
-			count = (int16_t) counter;
-			encoder.position = count / 4;
+			encoder_update_position(&encoder, __HAL_TIM_GET_COUNTER(&htim3));
+			encoder_rotated = false;
 		}
 
 		if (board_button_pressed) {
