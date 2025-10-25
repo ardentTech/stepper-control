@@ -7,7 +7,7 @@
 
 #include "encoder.h"
 
-void encoder_update_position(Encoder_t *encoder, uint32_t count) {
+void encoder_update_position(Encoder_t *encoder) {
 	encoder->previous_position = encoder->position;
-	encoder->position = ((int16_t) count) / 4;
+	encoder->position = ((int16_t) __HAL_TIM_GET_COUNTER(encoder->timer)) / 2; // TODO dig into the divisor
 }

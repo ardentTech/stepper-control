@@ -8,7 +8,7 @@
 #ifndef STEPPER_H_
 #define STEPPER_H_
 
-#include "stm32c031xx.h"
+#include "stm32c0xx_nucleo.h"
 
 #define PHASES 4
 
@@ -33,11 +33,12 @@ typedef struct Stepper_t {
 	DriveMode_t drive_mode;
 	uint8_t next_step;
 	Phase_t phases[PHASES];
-	int16_t position;
-	int16_t previous_position;
 	int16_t speed;
+	TIM_HandleTypeDef *timer;
 } Stepper_t;
 
+void stepper_accelerate(Stepper_t *stepper);
+void stepper_decelerate(Stepper_t *stepper);
 void stepper_step(Stepper_t *stepper);
 void stepper_reverse(Stepper_t * stepper);
 

@@ -76,6 +76,20 @@ static void step_with_state(Stepper_t *stepper, const uint8_t step[4]) {
 	}
 }
 
+void stepper_accelerate(Stepper_t *stepper) {
+	uint32_t arr = __HAL_TIM_GET_AUTORELOAD(stepper->timer);
+	if (arr > 4999) {
+		__HAL_TIM_SET_AUTORELOAD(stepper->timer, arr - 100);
+	}
+}
+
+void stepper_decelerate(Stepper_t *stepper) {
+	uint32_t arr = __HAL_TIM_GET_AUTORELOAD(stepper->timer);
+	if (arr < 19999) {
+		__HAL_TIM_SET_AUTORELOAD(stepper->timer, arr + 100);
+	}
+}
+
 void stepper_step(Stepper_t *stepper) {
 	switch(stepper->drive_mode) {
 	case FULL_DRIVE:

@@ -61,8 +61,6 @@ static void MX_GPIO_Init(void);
 static void MX_TIM3_Init(void);
 static void MX_TIM14_Init(void);
 /* USER CODE BEGIN PFP */
-void stepper_accelerate(Stepper_t *stepper);
-void stepper_decelerate(Stepper_t *stepper);
 void stepper_next_drive_mode(Stepper_t *stepper);
 /* USER CODE END PFP */
 
@@ -105,8 +103,9 @@ int main(void)
 	/* USER CODE BEGIN 2 */
 	encoder = (Encoder_t) {
 		.position = 0,
-				.previous_position = 0,
-				.speed = 0
+		.previous_position = 0,
+		.speed = 0,
+		.timer = &htim3,
 	};
 	// TODO move this to init?
 	Phase_t phase1 = { GPIOA, 0 };
@@ -115,9 +114,10 @@ int main(void)
 	Phase_t phase4 = { GPIOB, 1 };
 	stepper = (Stepper_t) {
 		.direction = CW,
-				.drive_mode = WAVE_DRIVE,
-				.next_step = 0,
-				.phases = { phase1, phase2, phase3, phase4 },
+		.drive_mode = WAVE_DRIVE,
+		.next_step = 0,
+		.phases = { phase1, phase2, phase3, phase4 },
+		.timer = &htim14,
 	};
 
 
@@ -155,11 +155,11 @@ int main(void)
 		}
 
 		if (encoder_rotated) {
-			encoder_update_position(&encoder, __HAL_TIM_GET_COUNTER(&htim3));
+			encoder_update_position(&encoder);
 			if (encoder.position > encoder.previous_position) {
-				stepper_accelerate(&stepper);
-			} else {
 				stepper_decelerate(&stepper);
+			} else if (encoder.position < encoder.previous_position) {
+				stepper_accelerate(&stepper);
 			}
 			encoder_rotated = false;
 		}
@@ -360,14 +360,6 @@ void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim) {
 
 void BSP_PB_Callback(Button_TypeDef Button) {
 	board_button_pressed = true;
-}
-
-void stepper_accelerate(Stepper_t *stepper) {
-	__HAL_TIM_SET_AUTORELOAD(&htim14, 5000-1);
-}
-
-void stepper_decelerate(Stepper_t *stepper) {
-	__HAL_TIM_SET_AUTORELOAD(&htim14, 20000-1);
 }
 
 void stepper_next_drive_mode(Stepper_t *stepper) {
