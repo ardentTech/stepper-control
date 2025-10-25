@@ -47,8 +47,6 @@ TIM_HandleTypeDef htim3;
 TIM_HandleTypeDef htim14;
 
 /* USER CODE BEGIN PV */
-//uint32_t counter = 0;
-//int16_t count = 0; // handle under/overflows
 volatile bool encoder_button_pressed = false;
 volatile bool encoder_rotated = false;
 volatile bool board_button_pressed = false;
@@ -63,6 +61,8 @@ static void MX_GPIO_Init(void);
 static void MX_TIM3_Init(void);
 static void MX_TIM14_Init(void);
 /* USER CODE BEGIN PFP */
+void stepper_accelerate(Stepper_t *stepper);
+void stepper_decelerate(Stepper_t *stepper);
 void stepper_next_drive_mode(Stepper_t *stepper);
 /* USER CODE END PFP */
 
@@ -156,6 +156,11 @@ int main(void)
 
 		if (encoder_rotated) {
 			encoder_update_position(&encoder, __HAL_TIM_GET_COUNTER(&htim3));
+			if (encoder.position > encoder.previous_position) {
+				stepper_accelerate(&stepper);
+			} else {
+				stepper_decelerate(&stepper);
+			}
 			encoder_rotated = false;
 		}
 
@@ -357,6 +362,13 @@ void BSP_PB_Callback(Button_TypeDef Button) {
 	board_button_pressed = true;
 }
 
+void stepper_accelerate(Stepper_t *stepper) {
+	__HAL_TIM_SET_AUTORELOAD(&htim14, 5000-1);
+}
+
+void stepper_decelerate(Stepper_t *stepper) {
+	__HAL_TIM_SET_AUTORELOAD(&htim14, 20000-1);
+}
 
 void stepper_next_drive_mode(Stepper_t *stepper) {
 	// TODO delay 1s
