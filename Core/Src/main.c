@@ -50,6 +50,7 @@ TIM_HandleTypeDef htim14;
 uint32_t counter = 0;
 int16_t count = 0; // handle under/overflows
 volatile bool encoder_button_pressed = false;
+volatile bool encoder_rotated = false;
 volatile bool board_button_pressed = false;
 volatile bool tim14_ticked = false;
 Encoder_t encoder;
@@ -104,8 +105,8 @@ int main(void)
 	/* USER CODE BEGIN 2 */
 	encoder = (Encoder_t) {
 		.position = 0,
-		.previous_position = 0,
-		.speed = 0
+				.previous_position = 0,
+				.speed = 0
 	};
 	// TODO move this to init?
 	Phase_t phase1 = { GPIOA, 0 };
@@ -114,9 +115,9 @@ int main(void)
 	Phase_t phase4 = { GPIOB, 1 };
 	stepper = (Stepper_t) {
 		.direction = CW,
-		.drive_mode = WAVE_DRIVE,
-		.next_step = 0,
-		.phases = { phase1, phase2, phase3, phase4 },
+				.drive_mode = WAVE_DRIVE,
+				.next_step = 0,
+				.phases = { phase1, phase2, phase3, phase4 },
 	};
 
 
@@ -151,6 +152,12 @@ int main(void)
 		if (encoder_button_pressed) {
 			stepper_reverse(&stepper);
 			encoder_button_pressed = false;
+		}
+
+		if (encoder_rotated) {
+			counter = __HAL_TIM_GET_COUNTER(&htim3);
+			count = (int16_t) counter;
+			encoder.position = count / 4;
 		}
 
 		if (board_button_pressed) {
@@ -342,11 +349,8 @@ static void MX_GPIO_Init(void)
 void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim) {
 	if (htim->Channel == HAL_TIM_ACTIVE_CHANNEL_3) {
 		encoder_button_pressed = true;
-	} else { // encoder mode channels
-		// TODO use bool flag?
-		counter = __HAL_TIM_GET_COUNTER(htim);
-		count = (int16_t) counter;
-		encoder.position = count / 4;
+	} else { // channels 1 a d 2
+		encoder_rotated = true;
 	}
 }
 
