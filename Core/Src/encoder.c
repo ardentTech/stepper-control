@@ -8,6 +8,9 @@
 #include "encoder.h"
 
 void encoder_update_position(Encoder_t *encoder) {
-	encoder->previous_position = encoder->position;
-	encoder->position = ((int16_t) __HAL_TIM_GET_COUNTER(encoder->timer)) / 2; // TODO dig into the divisor
+	int16_t new_position = (int16_t) __HAL_TIM_GET_COUNTER(encoder->timer) / 4;
+	if (new_position != encoder->position) {
+		encoder->previous_position = encoder->position;
+		encoder->position = new_position;
+	}
 }
